@@ -65,7 +65,7 @@
   h1 .tmain{fill:#fff;stroke:#f28bb4;stroke-width:7px;paint-order:stroke fill;stroke-linejoin:round}
   h1 .tshadow{fill:#e8b64c;stroke:#e8b64c;stroke-width:7px;paint-order:stroke fill;stroke-linejoin:round;opacity:.85}
   .countdown{display:block;margin:2px auto 0;background:none;border:none;font-family:inherit;cursor:pointer;text-align:center;font-size:14px;color:#e87fa5;font-weight:bold;letter-spacing:1px;text-shadow:0 1px 0 #fff8ec;padding:2px 10px}
-  .marquee{position:relative;z-index:4;margin:4px auto 0;width:84%;overflow:hidden;height:34px;line-height:34px;font-size:16.5px;font-weight:bold;background:rgba(255,248,232,.94);border:1.5px solid rgba(242,139,180,.65);box-shadow:0 2px 8px rgba(200,110,150,.25);color:#c2437b;border-radius:999px;
+  .marquee{position:relative;z-index:4;margin:4px auto 0;width:88%;overflow:hidden;height:34px;line-height:34px;font-size:16.5px;font-weight:bold;background:rgba(255,248,232,.94);border:1.5px solid rgba(242,139,180,.65);box-shadow:0 2px 8px rgba(200,110,150,.25);color:#c2437b;border-radius:999px;
            padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
   .bagbar{position:relative;z-index:3;height:46px;margin-top:2px}
   .tab{color:#fff;border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:7px 0;width:37%;max-width:112px;text-align:center;
@@ -1246,16 +1246,22 @@ function mqNext(){
   }
   return MQLINES[mqBag.pop()];
 }
+function fitMq(el){
+  el.style.fontSize = "16.5px";
+  const avail = $("marquee").clientWidth - 24;
+  const w = el.scrollWidth;
+  if(w > avail) el.style.fontSize = Math.max(12.5, Math.floor(16.5*avail/w*2)/2) + "px";
+}
 function startMarquee(){
   const el = $("mqRoll");
-  el.textContent = mqNext();
+  el.textContent = mqNext(); fitMq(el);
   setInterval(()=>{
     el.style.transition = "transform .5s ease, opacity .5s ease";
     el.style.transform = "translateY(-100%)"; el.style.opacity = "0";
     setTimeout(()=>{
       el.style.transition = "none";
       el.style.transform = "translateY(100%)";
-      el.textContent = mqNext();
+      el.textContent = mqNext(); fitMq(el);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         el.style.transition = "transform .5s ease, opacity .5s ease";
         el.style.transform = "translateY(0)"; el.style.opacity = "1";
