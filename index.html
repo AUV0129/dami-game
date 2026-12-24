@@ -40,9 +40,6 @@
   .quickbtns button.off{background:rgba(190,180,165,.85);filter:grayscale(1);opacity:.65}
   #menuBtn{position:absolute;top:12px;right:14px;z-index:8;width:34px;height:34px;border-radius:50%;
     border:2px solid #fff6e8;background:rgba(246,196,83,.9);color:#7a5210;font-size:18px;cursor:pointer;line-height:1}
-  #redeemBtn{position:absolute;top:12px;right:56px;z-index:8;height:34px;border-radius:999px;
-    border:2px solid #fff6e8;background:rgba(246,196,83,.92);color:#7a5210;font-size:14px;font-weight:bold;
-    font-family:inherit;cursor:pointer;line-height:1;padding:0 12px;box-shadow:0 3px 8px rgba(170,110,40,.35)}
   #redeemInput{width:100%;height:50px;border-radius:14px;border:2px solid #e8c98a;background:#fffdf4;
     font-family:inherit;font-size:17px;text-align:center;letter-spacing:2px;color:#6b4a2a;outline:none;
     text-transform:uppercase;margin:6px 0 12px}
@@ -201,12 +198,12 @@
     background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.98) 0 30%,rgba(255,248,214,.75) 52%,transparent 74%);
     filter:drop-shadow(0 0 18px rgba(255,240,190,.95));animation:chosenGlow 1.1s ease-in-out infinite alternate}
   @keyframes chosenGlow{from{opacity:.75;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}
-  .cluster.open .card{animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
-  .cluster.chosen .card{animation:pop .65s cubic-bezier(.2,1.4,.4,1) both}
-  @keyframes pop{0%{transform:scale(.25) rotate(-10deg);opacity:0}55%{transform:scale(1.14) rotate(3deg);opacity:1}75%{transform:scale(.96) rotate(-1deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+  .cluster.open .card{animation:pop .35s ease-out both}
+  .cluster.chosen .card{animation:pop .4s ease-out both}
+  @keyframes pop{0%{transform:scale(.82);opacity:0}100%{transform:scale(1);opacity:1}}
   .ring{position:absolute;width:90px;height:90px;border-radius:50%;border:4px solid rgba(255,225,150,.95);z-index:5;pointer-events:none;transform:translate(-50%,-50%)}
   .cluster.anticipate .flower{animation:anticipate .5s ease-in-out}
-  @keyframes anticipate{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg) scale(1.04)}65%{transform:rotate(3deg) scale(1.07)}}
+  @keyframes anticipate{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.2deg) scale(1.02)}}
   .side{position:absolute;right:10px;top:2%;width:64px;z-index:4;text-align:center}
   .side .tube{width:54px;height:54px;margin:0 auto;border-radius:50%;border:2px solid rgba(255,246,232,.9);position:relative;overflow:hidden;
               background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(249,198,216,.55) 42%,rgba(239,127,168,.45));
@@ -262,7 +259,7 @@
   .overlay.show{display:flex;flex-direction:column;align-items:center;justify-content:center}
   .pop{position:relative;margin-top:44px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#fff8e8,#fdf0d2);max-width:420px;width:100%;padding:34px 16px 16px;text-align:center;
        border:4px solid #e8b64c;border-radius:22px;box-shadow:inset 0 0 0 3px #fff6e8;max-height:88dvh;overflow:visible;
-       animation:pop .35s cubic-bezier(.2,1.5,.4,1) both}
+       animation:pop .28s ease-out both}
   /* 失败弹窗照视频：浅色木板横条 */
   .pop.fail{background:
       repeating-linear-gradient(180deg,rgba(190,150,95,.28) 0 2px,transparent 2px 58px),
@@ -441,12 +438,13 @@
       <button id="musicQuick" title="背景音乐">🎵<small>音乐</small></button>
       <button id="soundQuick" title="音效">🔊<small>音效</small></button>
     </div>
-    <button id="redeemBtn" title="兑换码">🎁 兑换</button>
     <button id="menuBtn" title="菜单">⋯</button>
     <div class="menu" id="menu">
-      <button id="rulesBtn">规则</button>
-      <button id="recBtn">记录</button>
-      <button id="sponsorBtn">赞助</button>
+      <button id="rulesBtn">游戏规则</button>
+      <button id="poolBtn">奖池几率</button>
+      <button id="recBtn">采蜜记录</button>
+      <button id="redeemMenuBtn">兑换码</button>
+      <button id="sponsorBtn">赞助作者</button>
     </div>
     <h1 aria-label="大蜜再爱我一次"><svg viewBox="0 0 340 72" aria-hidden="true"><text x="170" y="55" text-anchor="middle" font-size="40" font-weight="900" letter-spacing="2" fill="#e8b64c" stroke="#e8b64c" stroke-width="7" stroke-linejoin="round" paint-order="stroke" opacity=".85">大蜜再爱我一次</text><text x="170" y="51" text-anchor="middle" font-size="40" font-weight="900" letter-spacing="2" fill="#ffffff" stroke="#f28bb4" stroke-width="7" stroke-linejoin="round" paint-order="stroke">大蜜再爱我一次</text></svg></h1>
     <button class="countdown" id="sponsorLink">🧋 点我赞助作者喝奶茶</button>
@@ -568,16 +566,22 @@
     <button class="close" data-close>‹</button>
     <h2>游戏规则</h2>
     <div class="rulecard"><img data-img="bee" class="rulebee" alt="蜜蜂">
-      <div><b>怎么玩</b><p>每局 2,500p，共五块花田。蜜蜂会自动飞向一丛花，揭晓后找到花蜜可以「收下花蜜」结束，或「放弃」继续挑战下一块花田，奖励越大、风险越高。没找到花蜜会拿到花瓣，本局结束。</p></div></div>
+      <div><b>基本规则</b><p>每局入场 2,500p，共五关（花田一至花田五）。每关蜜蜂自动飞向一丛花，四丛花同时揭晓。结果为花蜜时，可选择收下（本局结束）或放弃并进入下一关；结果为花瓣时本局结束。花田五的结果必为花蜜。</p></div></div>
     <div class="rulecard"><img data-img="shard" alt="花瓣">
-      <div><b>蜂蜜余额</b><p>新玩家初始 10,000p。收下奖励时，p 值自动加进余额。余额低于 10,000p 时自动恢复：每 10 分钟 +2,500p，上限 10,000p，关掉游戏再打开也会照时间补上。</p></div></div>
+      <div><b>蜂蜜余额</b><p>初始余额 10,000p。收下奖励后，奖励 p 值加入余额。余额低于 10,000p 时，每 10 分钟恢复 2,500p，最高恢复至 10,000p；离线时间计入恢复。</p></div></div>
     <div class="rulecard"><img data-img="king" alt="万兽盛典">
-      <div><b>花瓣值保底</b><p>每重新开始一局，花瓣值 +1。累积到 1600 时，下一局必出稀有奖励「万兽盛典」500,000p，拿到后花瓣值归零重新累积。</p></div></div>
+      <div><b>花瓣与花瓣值</b><p>结果为花瓣时，获得对应数量的花瓣。每开始一局，花瓣值 +1。花瓣值达到 1,600 的那一局，花田一结果必为万兽盛典（500,000p）。获得万兽盛典后，花瓣值归零。</p></div></div>
     <div class="rulecard"><img data-img="flower1" alt="花丛">
-      <div><b>自动采蜜</b><p>点「自动采蜜」后选择采到花田三、四或五收手，蜜蜂会一局接一局自动采。进行中随时可以按「提前结束」手动停下。</p></div></div>
+      <div><b>自动采蜜</b><p>可设定自动进行至花田三、四或五时收下奖励；未达设定关卡的花蜜自动放弃。结果为花瓣时自动开始下一局；余额低于 2,500p 时停止。进行中可手动提前结束，当前关卡改为手动选择。</p></div></div>
     <div class="rulecard"><img data-img="forest" alt="森林茶会">
-      <div><b>背包与小提醒</b><p>收下的奖励会收藏进背包，集齐全部奖励试试看。花田五一定有花蜜，但雪团山雀只有 5,000p，放弃花田四的 50,000p 冲到底前先想一想。</p></div></div>
-    <h2 style="margin-top:18px">奖项与几率</h2>
+      <div><b>背包与记录</b><p>收下的奖励记入背包并计数，放弃的奖励不计入。采蜜记录显示每局结果；稀有奖励页筛选 10,000p 以上的记录。</p></div></div>
+  </div>
+</div>
+<div class="overlay" id="poolOverlay">
+  <div class="sheet">
+    <button class="close" data-close>‹</button>
+    <h2>奖池几率</h2>
+    <p class="hint">每关按以下几率抽取一个结果。花田三、四合计 99.99%，为百分比四舍五入所致。</p>
     <ul id="rules"></ul>
   </div>
 </div>
@@ -938,7 +942,7 @@ async function playLevel(){
   [0,1,2,3].forEach(openOne); // 四丛同时揭晓
   stopFlap();
   if(!outcome[3]) burst(target);
-  else { $("field").classList.add("shake"); setTimeout(()=>$("field").classList.remove("shake"),450); }
+  else { /* 失败不再震动画面 */ }
   chime(!outcome[3]);
   await wait(400);
   busy = false;
@@ -1006,7 +1010,8 @@ function resolve(o){
     if(auto){ endGame("自动采蜜：花田"+lv+" 拿到花瓣 ×"+o[1]+"，继续下一局…"); return; }
     popup("shard","未找到花蜜","花瓣 × " + o[1],
       "花田" + lv + "未能采集到花蜜，但获得了勤劳奖",
-      [{label:"结束采蜜（6s）",countInBtn:true,fn:()=>endGame("这局拿到花瓣 ×"+o[1]+"。再来一局？")}],
+      [{label:"结束采蜜（6s）",countInBtn:true,fn:()=>endGame("这局拿到花瓣 ×"+o[1]+"。")},
+       {label:"再来一局",main:true,fn:()=>{ endGame("这局拿到花瓣 ×"+o[1]+"。"); setTimeout(startGame,400); }}],
       {sec:6,label:"结束采蜜",inBtn:true,fn:()=>endGame("这局拿到花瓣 ×"+o[1]+"。再来一局？")}, "fail");
     render(); return;
   }
@@ -1020,7 +1025,8 @@ function resolve(o){
   if(level===5 || rare){
     popup(r.img, rare?"稀有花蜜出现了！":"找到花蜜啦！", r.name + "　" + fmt(o[1]),
       rare ? "万兽齐聚，这是最稀有的奖励！" : "这是最后一关，奖励直接收下。",
-      [{label:"收下奖励",main:true,fn:takeReward}], null, "win");
+      [{label:"收下奖励",fn:takeReward},
+       {label:"收下并再来一局",main:true,fn:()=>{ takeReward(); setTimeout(startGame,400); }}], null, "win");
   } else {
     const nexts = LEVELS[level].filter(x=>!x[3]).map(x=>
       '<figure><img src="'+IMGS[R[x[0]].img]+'"><figcaption>'+R[x[0]].name+'<br>'+fmt(x[1])+'</figcaption></figure>').join("");
@@ -1116,6 +1122,7 @@ $("sponsorBtn").onclick = ()=>{ $("menu").classList.remove("show"); $("sponsorOv
 $("giftBtn").onclick = ()=>{ renderBag(); $("bagOverlay").classList.add("show"); };
 $("menuBtn").onclick = ()=>$("menu").classList.toggle("show");
 $("rulesBtn").onclick = ()=>{ $("menu").classList.remove("show"); $("rulesOverlay").classList.add("show"); };
+$("poolBtn").onclick = ()=>{ $("menu").classList.remove("show"); $("poolOverlay").classList.add("show"); };
 $("recAll").onclick = ()=>{ recRareOnly=false; render(); };
 $("recRare").onclick = ()=>{ recRareOnly=true; render(); };
 $("recBtn").onclick = ()=>{ $("menu").classList.remove("show"); render(); $("recOverlay").classList.add("show"); };
@@ -1160,7 +1167,7 @@ function redeemHash(salt,code){
   for(let i=1;i<60000;i++) h=sha256(h+":"+salt);
   return h;
 }
-$("redeemBtn").onclick=()=>{ $("redeemMsg").textContent=""; $("redeemInput").value="";
+$("redeemMenuBtn").onclick=()=>{ $("menu").classList.remove("show"); $("redeemMsg").textContent=""; $("redeemInput").value="";
   delete $("redeemGo").dataset.confirmReset; $("redeemGo").textContent="立即兑换";
   $("redeemOverlay").classList.add("show"); setTimeout(()=>$("redeemInput").focus(),80); };
 $("redeemGo").onclick=()=>{
