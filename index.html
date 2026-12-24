@@ -40,6 +40,18 @@
   .quickbtns button.off{background:rgba(190,180,165,.85);filter:grayscale(1);opacity:.65}
   #menuBtn{position:absolute;top:12px;right:14px;z-index:8;width:34px;height:34px;border-radius:50%;
     border:2px solid #fff6e8;background:rgba(246,196,83,.9);color:#7a5210;font-size:18px;cursor:pointer;line-height:1}
+  #redeemBtn{position:absolute;top:12px;right:56px;z-index:8;height:34px;border-radius:999px;
+    border:2px solid #fff6e8;background:rgba(246,196,83,.92);color:#7a5210;font-size:14px;font-weight:bold;
+    font-family:inherit;cursor:pointer;line-height:1;padding:0 12px;box-shadow:0 3px 8px rgba(170,110,40,.35)}
+  #redeemInput{width:100%;height:50px;border-radius:14px;border:2px solid #e8c98a;background:#fffdf4;
+    font-family:inherit;font-size:17px;text-align:center;letter-spacing:2px;color:#6b4a2a;outline:none;
+    text-transform:uppercase;margin:6px 0 12px}
+  #redeemInput:focus{border-color:#f2a7bd}
+  #redeemGo{width:100%;height:52px;border:none;border-radius:999px;cursor:pointer;font-family:inherit;
+    background:linear-gradient(#f9b3cb,#f087ac);color:#fff;font-size:18px;font-weight:bold;letter-spacing:2px;
+    box-shadow:0 5px 14px rgba(220,110,150,.45)}
+  #redeemGo:disabled{opacity:.55}
+  #redeemMsg{min-height:22px;font-size:14px;font-weight:bold;margin-top:10px;color:#c2437b}
   .menu{position:absolute;top:50px;right:10px;z-index:9;background:rgba(60,50,80,.94);border-radius:10px;padding:6px;display:none;min-width:118px}
   .menu.show{display:block}
   .menu button{display:block;width:100%;background:none;border:none;color:#fff;font-family:inherit;font-size:14px;
@@ -422,6 +434,7 @@
       <button id="musicQuick" title="背景音乐">🎵<small>音乐</small></button>
       <button id="soundQuick" title="音效">🔊<small>音效</small></button>
     </div>
+    <button id="redeemBtn" title="兑换码">🎁 兑换</button>
     <button id="menuBtn" title="菜单">⋯</button>
     <div class="menu" id="menu">
       <button id="rulesBtn">规则</button>
@@ -458,6 +471,16 @@
       </div>
     </div>
     <div class="msg" id="msg"></div>
+  </div>
+</div>
+<div class="overlay" id="redeemOverlay">
+  <div class="sheet sponsor">
+    <button class="close" data-close>✕</button>
+    <h2>🎁 兑换码</h2>
+    <p class="hint">输入兑换码，领取蜂蜜奖励</p>
+    <input id="redeemInput" type="text" placeholder="请输入兑换码" autocomplete="off" autocapitalize="characters" maxlength="24">
+    <button id="redeemGo">立即兑换</button>
+    <div id="redeemMsg"></div>
   </div>
 </div>
 <div class="overlay" id="autoOverlay">
@@ -1076,6 +1099,88 @@ $("recAll").onclick = ()=>{ recRareOnly=false; render(); };
 $("recRare").onclick = ()=>{ recRareOnly=true; render(); };
 $("recBtn").onclick = ()=>{ $("menu").classList.remove("show"); render(); $("recOverlay").classList.add("show"); };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".overlay").classList.remove("show"));
+// 兑换码：只存加盐多轮哈希，明文不出现在程式码里
+function sha256(ascii){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bytes=[]; for(let i=0;i<ascii.length;i++) bytes.push(ascii.charCodeAt(i)&0xff);
+  const bitLen=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56) bytes.push(0);
+  for(let i=7;i>=0;i--) bytes.push(Math.floor(bitLen/Math.pow(2,i*8))&0xff);
+  const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let b=0;b<bytes.length;b+=64){
+    const w=new Array(64);
+    for(let t=0;t<16;t++) w[t]=(bytes[b+t*4]<<24)|(bytes[b+t*4+1]<<16)|(bytes[b+t*4+2]<<8)|bytes[b+t*4+3];
+    for(let t=16;t<64;t++){
+      const s0=rr(w[t-15],7)^rr(w[t-15],18)^(w[t-15]>>>3);
+      const s1=rr(w[t-2],17)^rr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)|0;
+    }
+    let [a,b1,c,d,e,f,g,h]=H;
+    for(let t=0;t<64;t++){
+      const S1=rr(e,6)^rr(e,11)^rr(e,25), ch=(e&f)^(~e&g);
+      const t1=(h+S1+ch+K[t]+w[t])|0;
+      const S0=rr(a,2)^rr(a,13)^rr(a,22), mj=(a&b1)^(a&c)^(b1&c);
+      const t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b1;b1=a;a=(t1+t2)|0;
+    }
+    H=[(H[0]+a)|0,(H[1]+b1)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
+const REDEEM=[
+  {id:"r1",salt:"3053d5f16291d150",hash:"027ca8326e4f8f94feba5289228f16d1a80c22cd917561e41baf387ea8f3df0d",amount:100000},
+  {id:"r2",salt:"8893d851f9ad61c2",hash:"87c3e5eea38459df33d811ca7fb6527aaee6efb7e69a9214a26836571da9a2c7",amount:100000},
+  {id:"r3",salt:"7b25758599408822",hash:"64131ba059846e9a7459acbf5b31264dfb0051ccbdb188a02b771958215b1d33",reset:true}
+];
+function redeemHash(salt,code){
+  let h=sha256(salt+":"+code);
+  for(let i=1;i<60000;i++) h=sha256(h+":"+salt);
+  return h;
+}
+$("redeemBtn").onclick=()=>{ $("redeemMsg").textContent=""; $("redeemInput").value="";
+  delete $("redeemGo").dataset.confirmReset; $("redeemGo").textContent="立即兑换";
+  $("redeemOverlay").classList.add("show"); setTimeout(()=>$("redeemInput").focus(),80); };
+$("redeemGo").onclick=()=>{
+  const msg=$("redeemMsg"), code=$("redeemInput").value.trim().toUpperCase();
+  if(!code){ msg.textContent="请先输入兑换码"; return; }
+  const lock=JSON.parse(localStorage.getItem("honeyRedeemLock")||"{}");
+  if(lock.until && Date.now()<lock.until){
+    msg.textContent="尝试次数太多，请 "+Math.ceil((lock.until-Date.now())/1000)+" 秒后再试"; return;
+  }
+  const btn=$("redeemGo"); btn.disabled=true; btn.textContent="验证中…";
+  setTimeout(()=>{
+    btn.disabled=false; btn.textContent="立即兑换";
+    const hit=REDEEM.find(r=>redeemHash(r.salt,code)===r.hash);
+    if(!hit){
+      lock.fails=(lock.fails||0)+1;
+      if(lock.fails>=5){ lock.until=Date.now()+120000; lock.fails=0; }
+      localStorage.setItem("honeyRedeemLock",JSON.stringify(lock));
+      msg.textContent="兑换码不正确，再检查一下";
+      return;
+    }
+    localStorage.removeItem("honeyRedeemLock");
+    if(hit.reset){
+      if(btn.dataset.confirmReset!=="1"){
+        btn.dataset.confirmReset="1"; btn.textContent="确认重置游戏";
+        msg.textContent="⚠️ 重置会清空余额、背包、记录和花瓣值，确定请再点一次";
+        return;
+      }
+      localStorage.removeItem("honeyGame");
+      localStorage.removeItem("honeyRedeemLock");
+      location.reload();
+      return;
+    }
+    if(!S.redeemed) S.redeemed=[];
+    if(S.redeemed.includes(hit.id)){ msg.textContent="这个兑换码已经用过啦"; return; }
+    S.redeemed.push(hit.id); S.balance+=hit.amount; save(); checkRegen(); render();
+    msg.textContent="🎉 兑换成功 +"+hit.amount.toLocaleString()+"p";
+    toast("兑换成功 +"+hit.amount.toLocaleString()+"p");
+    setTimeout(()=>$("redeemOverlay").classList.remove("show"),1400);
+  },30);
+};
+$("redeemInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("redeemGo").click(); });
 const BAG_ORDER = [["dog",5000],["cat",5000],["rabbit",10000],["fox",10000],["wolf",20000],
   ["bear",20000],["forest",50000],["ocean",50000],["eagle",100000],["tit",5000],["king",500000]];
 function renderBag(){
