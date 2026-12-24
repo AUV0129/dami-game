@@ -204,7 +204,7 @@
   .ring{position:absolute;width:90px;height:90px;border-radius:50%;border:4px solid rgba(255,225,150,.95);z-index:5;pointer-events:none;transform:translate(-50%,-50%)}
   .cluster.anticipate .flower{animation:anticipate .5s ease-in-out}
   @keyframes anticipate{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.2deg) scale(1.02)}}
-  .side{position:absolute;right:10px;top:2%;width:64px;z-index:4;text-align:center}
+  .side{position:absolute;right:10px;top:2%;width:64px;z-index:4;text-align:center;cursor:pointer}
   .side .tube{width:54px;height:54px;margin:0 auto;border-radius:50%;border:2px solid rgba(255,246,232,.9);position:relative;overflow:hidden;
               background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(249,198,216,.55) 42%,rgba(239,127,168,.45));
               box-shadow:0 4px 12px rgba(200,110,140,.35),inset 0 -8px 14px rgba(220,90,140,.35);display:flex;align-items:flex-end}
@@ -456,9 +456,9 @@
       <div class="fence l"></div><div class="fence r"></div><div class="gate"></div>
       <div class="sidefence l"></div><div class="sidefence r"></div>
       <div id="grid"></div>
-      <div class="side">
+      <div class="side" id="pityOrb" title="保底值说明">
         <div class="tube"><div class="fill" id="petalFill" style="height:4%"></div></div>
-        <div class="lab">花瓣值<br><span id="shards2">0</span>/1600</div>
+        <div class="lab">保底值<br><span id="shards2">0</span>/1600</div>
       </div>
       <div id="beeWrap"><img id="bee" alt="蜜蜂"></div>
       <div id="tipBubble"></div>
@@ -570,7 +570,7 @@
     <div class="rulecard"><img data-img="shard" alt="花瓣">
       <div><b>蜂蜜余额</b><p>初始余额 10,000p。收下奖励后，奖励 p 值加入余额。余额低于 10,000p 时，每 10 分钟恢复 2,500p，最高恢复至 10,000p；离线时间计入恢复。</p></div></div>
     <div class="rulecard"><img data-img="king" alt="万兽盛典">
-      <div><b>花瓣与花瓣值</b><p>结果为花瓣时，获得对应数量的花瓣。每开始一局，花瓣值 +1。花瓣值达到 1,600 的那一局，花田一结果必为万兽盛典（500,000p）。获得万兽盛典后，花瓣值归零。</p></div></div>
+      <div><b>花瓣与保底值</b><p>结果为花瓣时，获得对应数量的花瓣。每开始一局，保底值 +1。保底值达到 1,600 的那一局，花田一结果必为万兽盛典（500,000p）。获得万兽盛典后，保底值归零。</p></div></div>
     <div class="rulecard"><img data-img="flower1" alt="花丛">
       <div><b>自动采蜜</b><p>可设定自动进行至花田三、四或五时收下奖励；未达设定关卡的花蜜自动放弃。结果为花瓣时自动开始下一局；余额低于 2,500p 时停止。进行中可手动提前结束，当前关卡改为手动选择。</p></div></div>
     <div class="rulecard"><img data-img="forest" alt="森林茶会">
@@ -792,7 +792,7 @@ function makeClusters(){
   $("bee").src = IMGS.beeUp;
 }
 function roll(lv){
-  if(lv===1 && S.pity>=1600) return ["king",500000,0]; // 花瓣值保底：1600次必出万兽盛典
+  if(lv===1 && S.pity>=1600) return ["king",500000,0]; // 保底值保底：1600次必出万兽盛典
   const pool = LEVELS[lv-1], total = pool.reduce((s,o)=>s+o[2],0);
   let x = Math.random()*total;
   for(const o of pool){ if((x -= o[2]) < 0) return o; }
@@ -1119,6 +1119,7 @@ $("musicQuick").onclick = ()=>{
 document.addEventListener("pointerdown", ()=>{ if(musicOn){ audio(); startMusic(); } }, {once:true});
 $("sponsorLink").onclick = ()=>$("sponsorOverlay").classList.add("show");
 $("sponsorBtn").onclick = ()=>{ $("menu").classList.remove("show"); $("sponsorOverlay").classList.add("show"); };
+$("pityOrb").onclick=()=>toast("保底值：每开始一局 +1；达到 1600 的那一局，花田一必出万兽盛典 500,000p，获得后归零。",4200);
 $("giftBtn").onclick = ()=>{ renderBag(); $("bagOverlay").classList.add("show"); };
 $("menuBtn").onclick = ()=>$("menu").classList.toggle("show");
 $("rulesBtn").onclick = ()=>{ $("menu").classList.remove("show"); $("rulesOverlay").classList.add("show"); };
@@ -1192,7 +1193,7 @@ $("redeemGo").onclick=()=>{
     if(hit.reset){
       if(btn.dataset.confirmReset!=="1"){
         btn.dataset.confirmReset="1"; btn.textContent="确认重置游戏";
-        msg.textContent="⚠️ 重置会清空余额、背包、记录和花瓣值，确定请再点一次";
+        msg.textContent="⚠️ 重置会清空余额、背包、记录和保底值，确定请再点一次";
         return;
       }
       localStorage.removeItem("honeyGame");
@@ -1223,7 +1224,7 @@ function renderBag(){
     +'<img src="'+IMGS.shard+'"><div class="bn">花瓣</div><div class="bv">勤劳奖</div></div>');
   $("bagGrid").innerHTML = items.join("");
 }
-function toast(t){ const m=$("msg"); m.textContent=t; m.classList.add("show"); clearTimeout(m._t); m._t=setTimeout(()=>m.classList.remove("show"),2200); }
+function toast(t,ms){ const m=$("msg"); m.textContent=t; m.classList.add("show"); clearTimeout(m._t); m._t=setTimeout(()=>m.classList.remove("show"),ms||2200); }
 let tipLv = 0, tipTimer = null;
 function showTip(lv){
   const b = $("tipBubble");
