@@ -232,7 +232,8 @@
     background:rgba(255,253,246,.95);color:#6b4a2a;border-radius:999px;padding:7px 18px;font-size:14px;
     opacity:0;pointer-events:none;transition:all .25s;white-space:nowrap;box-shadow:0 4px 14px rgba(120,90,50,.25)}
   .msg.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .honeyrow{display:flex;align-items:center;padding:0 16px 6px}
+  .honeyrow{display:flex;align-items:center;gap:12px;padding:0 16px 6px}
+  #regenLabel{font-size:13px;font-weight:bold;color:#c2437b;text-shadow:0 1px 0 rgba(255,248,232,.8);white-space:nowrap}
   .balance{position:relative;width:41%;min-width:150px;height:32px;background:linear-gradient(#fdf6c8,#f3e3ae);border:1px solid #e0cdaa;border-radius:999px;padding:4px 34px 4px 30px;
            font-size:16px;color:#7a5a30;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 #fffdf0}
   .balance .dipper{position:absolute;left:-4px;top:50%;transform:translateY(-50%) rotate(-18deg);font-size:26px;line-height:1;filter:drop-shadow(0 2px 2px rgba(160,110,40,.4))}
@@ -460,6 +461,7 @@
     </div>
     <div class="honeyrow">
       <div class="balance"><span class="dipper">🍯</span><b id="balance">10,000</b><button id="refillBtn" title="免费补点">+</button></div>
+      <span id="regenLabel"></span>
     </div>
     <div class="controls">
       <button class="main" id="playBtn">采蜜1次<small>2,500 p</small></button>
@@ -564,7 +566,7 @@
     <div class="rulecard"><img data-img="bee" class="rulebee" alt="蜜蜂">
       <div><b>怎么玩</b><p>每局 2,500p，共五块花田。蜜蜂会自动飞向一丛花，揭晓后找到花蜜可以「收下花蜜」结束，或「放弃」继续挑战下一块花田，奖励越大、风险越高。没找到花蜜会拿到花瓣，本局结束。</p></div></div>
     <div class="rulecard"><img data-img="shard" alt="花瓣">
-      <div><b>蜂蜜余额</b><p>新玩家初始 10,000p。收下奖励时，p 值自动加进余额。余额归零后自动恢复：每 10 分钟 +2,500p，上限 10,000p，关掉游戏再打开也会照时间补上。</p></div></div>
+      <div><b>蜂蜜余额</b><p>新玩家初始 10,000p。收下奖励时，p 值自动加进余额。余额低于 10,000p 时自动恢复：每 10 分钟 +2,500p，上限 10,000p，关掉游戏再打开也会照时间补上。</p></div></div>
     <div class="rulecard"><img data-img="king" alt="万兽盛典">
       <div><b>花瓣值保底</b><p>每重新开始一局，花瓣值 +1。累积到 1600 时，下一局必出稀有奖励「万兽盛典」500,000p，拿到后花瓣值归零重新累积。</p></div></div>
     <div class="rulecard"><img data-img="flower1" alt="花丛">
@@ -680,28 +682,43 @@ function chime(good){
 
 function save(){ localStorage.setItem("honeyGame", JSON.stringify(S)); }
 const REGEN_MS = 10*60*1000, REGEN_CAP = 10000;
+let regenGuard = false;
 function checkRegen(){
-  if(S.balance > 0){ if(S.regenAt){ delete S.regenAt; save(); } return; }
-  if(!S.regenAt){ S.regenAt = Date.now(); save(); return; }
-  const periods = Math.floor((Date.now()-S.regenAt)/REGEN_MS);
-  if(periods > 0){
-    S.balance = Math.min(REGEN_CAP, S.balance + periods*ENTRY);
-    if(S.balance >= REGEN_CAP) delete S.regenAt;
-    else S.regenAt += periods*REGEN_MS;
-    save(); render();
-    toast("蜂蜜恢复 +" + fmt(periods*ENTRY));
+  // 余额低于上限就持续恢复：每10分钟+2,500，上限10,000（离线也照算）
+  if(regenGuard) return; regenGuard = true;
+  if(S.balance >= REGEN_CAP){
+    if(S.regenAt){ delete S.regenAt; save(); }
+  } else if(!S.regenAt){
+    S.regenAt = Date.now(); save();
+  } else {
+    const periods = Math.floor((Date.now()-S.regenAt)/REGEN_MS);
+    if(periods > 0){
+      const before = S.balance;
+      S.balance = Math.min(REGEN_CAP, S.balance + periods*ENTRY);
+      if(S.balance >= REGEN_CAP) delete S.regenAt;
+      else S.regenAt += periods*REGEN_MS;
+      save();
+      if(S.balance > before) toast("蜂蜜恢复 +" + fmt(S.balance-before));
+    }
   }
+  regenGuard = false;
 }
 function regenText(){
-  if(S.balance > 0 || !S.regenAt) return "";
+  if(S.balance >= REGEN_CAP || !S.regenAt) return "";
   const left = Math.max(0, REGEN_MS - (Date.now()-S.regenAt));
   const m = Math.floor(left/60000), sec = Math.floor(left%60000/1000);
   return "蜂蜜恢复中 " + m + ":" + String(sec).padStart(2,"0");
+}
+function paintRegen(){
+  const el = $("regenLabel"); if(!el) return;
+  el.textContent = (S.balance < REGEN_CAP && S.regenAt)
+    ? "⏳ " + regenText().replace("蜂蜜恢复中 ","") + " 后 +2,500" : "";
 }
 function stepFL(color){ return '<svg viewBox="0 0 60 56" aria-hidden="true">' +
   [0,72,144,216,288].map(a=>'<ellipse cx="30" cy="14" rx="11" ry="14" fill="'+color+'" stroke="rgba(255,250,235,.9)" stroke-width="1.6" transform="rotate('+a+' 30 28)"/>').join("") +
   '<circle cx="30" cy="28" r="10" fill="#fff3cf" opacity=".92"/></svg>'; }
 function render(){
+  checkRegen(); paintRegen();
   $("balance").textContent = S.balance.toLocaleString();
   $("petalFill").style.height = Math.min(100, 6 + S.pity/1600*94) + "%"; $("shards2").textContent = S.pity.toLocaleString();
   $("progress").innerHTML = [1,2,3,4,5].map(i =>
@@ -1261,7 +1278,8 @@ function buildAutoCarousels(){
   });
 }
 checkRegen(); makeClusters(); render(); showTip(1); paintAudioBtns(); startMarquee(); buildAutoCarousels();
-setInterval(()=>{ checkRegen(); if(S.balance<ENTRY && !busy && level===0) render(); }, 1000);
+setInterval(()=>{ const b=S.balance; checkRegen(); paintRegen();
+  if(S.balance!==b || (S.balance<ENTRY && !busy && level===0)) render(); }, 1000);
 </script>
 </body>
 </html>
