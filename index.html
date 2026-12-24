@@ -570,7 +570,7 @@
     <div class="rulecard"><img data-img="bee" class="rulebee" alt="蜜蜂">
       <div><b>基本规则</b><p>每局入场 2,500p，共五关（花田一至花田五）。每关蜜蜂自动飞向一丛花，四丛花同时揭晓。结果为花蜜时，可选择收下（本局结束）或放弃并进入下一关；结果为花瓣时本局结束。花田五的结果必为花蜜。</p></div></div>
     <div class="rulecard"><img data-img="shard" alt="花瓣">
-      <div><b>蜂蜜余额</b><p>初始余额 10,000p。收下奖励后，奖励 p 值加入余额。余额低于 10,000p 时，每 10 分钟恢复 2,500p，最高恢复至 10,000p；离线时间计入恢复。</p></div></div>
+      <div><b>蜂蜜余额</b><p>初始余额 10,000p。收下奖励后，奖励 p 值的 50% 加入余额（例如 5,000p 奖励加入 2,500p）。余额低于 10,000p 时，每 10 分钟恢复 2,500p，最高恢复至 10,000p；离线时间计入恢复。</p></div></div>
     <div class="rulecard"><img data-img="king" alt="万兽盛典">
       <div><b>花瓣与保底值</b><p>结果为花瓣时，获得对应数量的花瓣。每开始一局，保底值 +1。保底值达到 1,600 的那一局，花田一结果必为万兽盛典（500,000p）。获得万兽盛典后，保底值归零。</p></div></div>
     <div class="rulecard"><img data-img="flower1" alt="花丛">
@@ -583,7 +583,7 @@
   <div class="sheet">
     <button class="close" data-close>‹</button>
     <h2>奖池几率</h2>
-    <p class="hint">每关按以下几率抽取一个结果。花田三、四合计 99.99%，为百分比四舍五入所致。</p>
+    <p class="hint">每关按以下几率抽取一个结果。花田三、四合计 99.99%，为百分比四舍五入所致。收下奖励时，奖励 p 值的 50% 加入余额。</p>
     <ul id="rules"></ul>
   </div>
 </div>
@@ -1050,11 +1050,12 @@ function resolve(o){
 function takeReward(){
   if(!pending) return;
   const o = pending, r = R[o[0]];
-  S.balance += o[1];
+  const credit = o[1] / 2; // 收下奖励只获得奖品 p 值的 50%
+  S.balance += credit;
   S.bag[o[0]] = (S.bag[o[0]]||0)+1; // 收下的奖励进背包
   if(o[0]==="king") S.pity = 0;
-  record("花田"+level+" 收下 "+r.name+" "+fmt(o[1]), o[0]==="king", {name:r.name+" * 1", img:r.img, lv:level, val:o[1]});
-  endGame("收下 " + r.name + " " + fmt(o[1]) + "，漂亮！");
+  record("花田"+level+" 收下 "+r.name+" "+fmt(o[1])+"，余额 +"+fmt(credit), o[0]==="king", {name:r.name+" * 1", img:r.img, lv:level, val:o[1]});
+  endGame("收下 " + r.name + "，余额 +" + fmt(credit) + "！");
 }
 function startGame(){
   if(busy || level>0) return;
