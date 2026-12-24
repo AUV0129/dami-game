@@ -324,7 +324,9 @@
   .sheet{background:#2e2450;color:#efeaff;max-width:440px;width:100%;height:min(88dvh,760px);border-radius:16px;
     padding:16px;overflow:auto;animation:pop .3s both}
   .sheet h2{text-align:center;font-size:17px;margin:2px 0 14px}
-  .sheet .close{float:left;background:none;border:none;color:#fff;font-size:20px;cursor:pointer}
+  .sheet .close{position:sticky;top:-6px;z-index:6;display:block;width:38px;height:38px;margin:-6px 0 -38px -6px;
+    background:rgba(46,36,80,.92);border:1px solid rgba(255,255,255,.25);border-radius:50%;
+    color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   /* 采蜜纪录页照视频：全屏深紫、左图标＋奖项名、右花海-花田＋日期时间、无分隔线 */
   #recOverlay{padding:0;background:#2b2350}
   #recOverlay .sheet{height:100dvh;max-height:none;max-width:480px;border-radius:0;background:#2b2350;padding:18px 22px}
