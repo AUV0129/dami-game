@@ -815,7 +815,7 @@ function fillers(lv, chosen){
 }
 function cardHTML(o){
   const r = R[o[0]];
-  const val = o[4] ? "？？？" : o[3] ? "花瓣 × " + o[1] : fmt(o[1]);
+  const val = o[4] ? "？？？" : o[3] ? "× " + o[1] : fmt(o[1]);
   return '<div class="card'+(o[3]?' hex':'')+'"><img src="'+IMGS[r.img]+'"><div class="nm">'+r.name+'　'+val+'</div></div>';
 }
 function clusterCenter(i){
