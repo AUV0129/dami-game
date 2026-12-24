@@ -233,21 +233,27 @@
     opacity:0;pointer-events:none;transition:all .25s;white-space:nowrap;box-shadow:0 4px 14px rgba(120,90,50,.25)}
   .msg.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .honeyrow{display:flex;align-items:center;gap:12px;padding:0 16px 6px}
-  #regenLabel{font-size:13px;font-weight:bold;color:#c2437b;text-shadow:0 1px 0 rgba(255,248,232,.8);white-space:nowrap}
-  .balance{position:relative;width:41%;min-width:150px;height:32px;background:linear-gradient(#fdf6c8,#f3e3ae);border:1px solid #e0cdaa;border-radius:999px;padding:4px 34px 4px 30px;
+  #regenLabel{font-size:12.5px;font-weight:bold;color:#c2437b;text-shadow:0 1px 0 rgba(255,248,232,.8);white-space:nowrap}
+  @media (max-width:380px){ #regenLabel .amt{display:none} }
+  .balance{position:relative;width:146px;flex:none;height:34px;background:linear-gradient(#fdf6c8,#f3e3ae);border:1px solid #e0cdaa;border-radius:999px;padding:4px 34px 4px 30px;
            font-size:16px;color:#7a5a30;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 #fffdf0}
   .balance .dipper{position:absolute;left:-4px;top:50%;transform:translateY(-50%) rotate(-18deg);font-size:26px;line-height:1;filter:drop-shadow(0 2px 2px rgba(160,110,40,.4))}
   .balance b{color:#6b4a2a;font-weight:600;letter-spacing:1px}
   .balance button{position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:31px;height:31px;border-radius:50%;border:2px solid #fff6e8;
     background:radial-gradient(circle at 35% 30%,#ffd98a,#f09a2e);color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 3px 7px rgba(200,130,40,.45)}
-  .controls{display:grid;grid-template-columns:1fr 118px;gap:10px;align-items:end;padding:0 16px calc(14px + env(safe-area-inset-bottom))}
+  .controls{display:grid;grid-template-columns:1fr 112px;grid-template-areas:"bal bag" "play auto";
+    column-gap:10px;row-gap:8px;align-items:center;padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+  .balcell{grid-area:bal;display:flex;align-items:center;gap:8px;min-width:0}
+  #giftBtn{grid-area:bag}
+  .main{grid-area:play}
+  .auto{grid-area:auto}
   .main{flex:2.6 1 0;min-width:0;height:58px;white-space:nowrap;font-size:22px;font-weight:bold;letter-spacing:2px;color:#8a6a10;
         background:linear-gradient(#fff3a0,#ffe45e 48%,#ffd23e);border:2px solid #fff6e8;border-radius:999px;
         box-shadow:0 6px 16px rgba(220,180,50,.5),inset 0 2px 0 rgba(255,255,240,.85);cursor:pointer;font-family:inherit;line-height:1.15}
   .main small{display:block;font-size:11px;letter-spacing:1px;opacity:.85}
   .main:disabled{background:linear-gradient(#f2f3b8,#dde88a 55%,#c4dc6a);color:#8a9440;box-shadow:inset 0 2px 0 rgba(255,255,240,.7)}
   .main:active{transform:translateY(2px)}
-  .auto{flex:none;width:100%;height:52px;position:relative;overflow:hidden;background:radial-gradient(circle at 12% 22%,rgba(255,240,200,.75) 0 5px,transparent 7px),radial-gradient(circle at 88% 78%,rgba(255,240,200,.65) 0 5px,transparent 7px),linear-gradient(#fbc2d4,#f087ac 60%,#ec6f9c);border:2px solid #fff6e8;border-radius:999px;
+  .auto{flex:none;width:100%;height:58px;position:relative;overflow:hidden;background:radial-gradient(circle at 12% 22%,rgba(255,240,200,.75) 0 5px,transparent 7px),radial-gradient(circle at 88% 78%,rgba(255,240,200,.65) 0 5px,transparent 7px),linear-gradient(#fbc2d4,#f087ac 60%,#ec6f9c);border:2px solid #fff6e8;border-radius:999px;
         text-align:center;box-shadow:0 5px 14px rgba(200,140,110,.4);display:flex;flex-direction:column;justify-content:center}
   .auto button{background:none;border:none;font-family:inherit;font-size:17px;letter-spacing:1px;font-weight:bold;color:#fff;text-shadow:0 1px 2px rgba(200,80,120,.55);cursor:pointer;padding:0;line-height:1.2}
   #autoStop{font-family:inherit;font-size:11px;border:1px solid rgba(255,255,255,.8);border-radius:999px;
@@ -459,17 +465,15 @@
       <div id="beeWrap"><img id="bee" alt="蜜蜂"></div>
       <div id="tipBubble"></div>
     </div>
-    <div class="honeyrow">
-      <div class="balance"><span class="dipper">🍯</span><b id="balance">10,000</b><button id="refillBtn" title="免费补点">+</button></div>
-      <span id="regenLabel"></span>
-    </div>
     <div class="controls">
+      <div class="balcell">
+        <div class="balance"><span class="dipper">🍯</span><b id="balance">10,000</b><button id="refillBtn" title="免费补点">+</button></div>
+        <span id="regenLabel"></span>
+      </div>
+      <button id="giftBtn"><span class="gi">🎒</span>背包</button>
       <button class="main" id="playBtn">采蜜1次<small>2,500 p</small></button>
-      <div class="rightcol">
-        <button id="giftBtn"><span class="gi">🎒</span>背包</button>
-        <div class="auto">
-          <button id="autoBtn">自动采蜜</button>
-        </div>
+      <div class="auto">
+        <button id="autoBtn">自动采蜜</button>
       </div>
     </div>
     <div class="msg" id="msg"></div>
@@ -711,8 +715,8 @@ function regenText(){
 }
 function paintRegen(){
   const el = $("regenLabel"); if(!el) return;
-  el.textContent = (S.balance < REGEN_CAP && S.regenAt)
-    ? "⏳ " + regenText().replace("蜂蜜恢复中 ","") + " 后 +2,500" : "";
+  el.innerHTML = (S.balance < REGEN_CAP && S.regenAt)
+    ? "⏳ " + regenText().replace("蜂蜜恢复中 ","") + "<span class=\"amt\"> 后 +2,500</span>" : "";
 }
 function stepFL(color){ return '<svg viewBox="0 0 60 56" aria-hidden="true">' +
   [0,72,144,216,288].map(a=>'<ellipse cx="30" cy="14" rx="11" ry="14" fill="'+color+'" stroke="rgba(255,250,235,.9)" stroke-width="1.6" transform="rotate('+a+' 30 28)"/>').join("") +
